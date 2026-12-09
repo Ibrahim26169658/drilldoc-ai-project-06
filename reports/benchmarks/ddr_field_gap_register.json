@@ -1,0 +1,48 @@
+{
+  "document_metadata": [
+    "contractor",
+    "report_type",
+    "spud_date",
+    "well_location",
+    "report_author"
+  ],
+  "well_geometry": [
+    "true_vertical_depth_m",
+    "hole_size_in",
+    "hole_section",
+    "casing_depth_m"
+  ],
+  "drilling_parameters": [
+    "torque_knm",
+    "flow_rate_lpm",
+    "standpipe_pressure_bar",
+    "bit_size_in",
+    "bit_type",
+    "bha_description"
+  ],
+  "mud_properties": [
+    "plastic_viscosity_cp",
+    "yield_point_lb_100ft2",
+    "gel_strength",
+    "fluid_loss_ml",
+    "mud_type"
+  ],
+  "operations_and_time": [
+    "activity_start_time",
+    "activity_end_time",
+    "activity_duration_hr",
+    "activity_description",
+    "connection_time_min",
+    "tripping_time_hr"
+  ],
+  "formation_information": [
+    "formation_name",
+    "lithology",
+    "formation_top_m"
+  ],
+  "safety_and_environment": [
+    "safety_incidents",
+    "hse_observations",
+    "environmental_events"
+  ]
+}

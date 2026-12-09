@@ -1,0 +1,121 @@
+{
+  "specification": "DrillDoc AI DDR Field Expansion",
+  "version": "1.0",
+  "status": "implemented_integration_tests_passed",
+  "priority_1": [
+    {
+      "field": "true_vertical_depth_m",
+      "label": "True Vertical Depth",
+      "aliases": [
+        "TVD"
+      ],
+      "data_type": "numeric",
+      "canonical_unit": "m",
+      "conversion_required": true
+    },
+    {
+      "field": "hole_size_in",
+      "label": "Hole Size",
+      "aliases": [
+        "Hole Diameter"
+      ],
+      "data_type": "numeric",
+      "canonical_unit": "in",
+      "conversion_required": true
+    },
+    {
+      "field": "hole_section",
+      "label": "Hole Section",
+      "aliases": [
+        "Section"
+      ],
+      "data_type": "text",
+      "canonical_unit": null,
+      "conversion_required": false
+    },
+    {
+      "field": "torque_knm",
+      "label": "Torque",
+      "aliases": [
+        "Rotary Torque"
+      ],
+      "data_type": "numeric",
+      "canonical_unit": "kN.m",
+      "conversion_required": true
+    },
+    {
+      "field": "flow_rate_lpm",
+      "label": "Flow Rate",
+      "aliases": [
+        "Pump Flow Rate"
+      ],
+      "data_type": "numeric",
+      "canonical_unit": "L/min",
+      "conversion_required": true
+    },
+    {
+      "field": "standpipe_pressure_bar",
+      "label": "Standpipe Pressure",
+      "aliases": [
+        "SPP"
+      ],
+      "data_type": "numeric",
+      "canonical_unit": "bar",
+      "conversion_required": true
+    },
+    {
+      "field": "bit_size_in",
+      "label": "Bit Size",
+      "aliases": [
+        "Drill Bit Size"
+      ],
+      "data_type": "numeric",
+      "canonical_unit": "in",
+      "conversion_required": true
+    },
+    {
+      "field": "bit_type",
+      "label": "Bit Type",
+      "aliases": [
+        "Bit Description"
+      ],
+      "data_type": "text",
+      "canonical_unit": null,
+      "conversion_required": false
+    },
+    {
+      "field": "bha_description",
+      "label": "BHA Description",
+      "aliases": [
+        "Bottom Hole Assembly"
+      ],
+      "data_type": "text",
+      "canonical_unit": null,
+      "conversion_required": false
+    }
+  ],
+  "engineering_rules": [
+    "Preserve original source text and units.",
+    "Normalize units only when the source unit is explicit and supported.",
+    "Never infer a missing engineering value.",
+    "Preserve document and page traceability.",
+    "Flag conflicting values for human review.",
+    "Keep repeated measurements as separate occurrences when appropriate."
+  ],
+  "validation_status": "synthetic_regression_validation_passed",
+  "last_verified_utc": "2026-12-09T08:28:17.169933+00:00",
+  "validation_summary": {
+    "test_modules": [
+      "tests/test_extraction.py",
+      "tests/test_priority1_fields.py",
+      "tests/test_priority1_evidence.py"
+    ],
+    "total_tests": 55,
+    "passed": 55,
+    "failures": 0,
+    "errors": 0,
+    "subtests_passed": 72,
+    "real_world_accuracy_validated": false,
+    "production_ready": false
+  }
+}
