@@ -1,0 +1,12 @@
+{
+  "project": "DrillDoc AI Project 06",
+  "document": "sample_ddr.pdf",
+  "total_fields": 24,
+  "fields_with_values": 15,
+  "missing_fields": 9,
+  "fully_traceable_fields": 15,
+  "evidence_traceability_percent": 62.5,
+  "integrity_issues": [],
+  "integrity_status": "passed",
+  "validation_scope": "single synthetic DDR document"
+}
