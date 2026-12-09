@@ -162,8 +162,10 @@ python -m pytest -v tests
 All 61 tests passed in the latest recorded regression run. The earlier 55-test baseline is preserved in the benchmark history.
 
 
-Priority 1 implementation record: `reports/benchmarks/priority_1_extraction_specification.json`
-## benchmark records
+### Benchmark Records
+
+**Priority 1 implementation record:** `reports/benchmarks/priority_1_extraction_specification.json`
+
 The project maintains the following benchmark and validation records:
 
 - `extraction_module_test_report.json`
