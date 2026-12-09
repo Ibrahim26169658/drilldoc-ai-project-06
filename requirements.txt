@@ -1,0 +1,2 @@
+# DrillDoc AI Project 06
+PyMuPDF>=1.24
