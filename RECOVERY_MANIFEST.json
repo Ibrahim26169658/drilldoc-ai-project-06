@@ -1,0 +1,50 @@
+{
+  "package_type": "reconstructed_recovery",
+  "original_runtime_recovered": false,
+  "reconstructed_files": [
+    ".gitignore",
+    "README.md",
+    "README_RECOVERY.md",
+    "data/raw/sample_ddr.pdf",
+    "src/__init__.py",
+    "src/extraction.py",
+    "tests/__init__.py",
+    "tests/test_extraction.py",
+    "reports/benchmarks/extraction_module_test_report.json"
+  ],
+  "not_recovered": [
+    "original notebook runtime state",
+    "original benchmark JSON artifact; the current benchmark is newly reconstructed",
+    "the earlier five-document synthetic DDR collection; the current checkpoint contains one sample PDF",
+    "any original files not represented in the available recovery materials"
+  ],
+  "regression_baseline": {
+    "test_framework": "pytest",
+    "test_modules": [
+      "tests/test_extraction.py",
+      "tests/test_priority1_fields.py",
+      "tests/test_priority1_evidence.py"
+    ],
+    "total_tests": 55,
+    "passed": 55,
+    "failures": 0,
+    "errors": 0,
+    "subtests_passed": 72,
+    "result": "passed",
+    "verification_date": "2026-12-09",
+    "record_type": "reconstructed_and_expanded_synthetic_regression_suite"
+  },
+  "notes": [
+    "The 28-test regression baseline was reconstructed and passed.",
+    "Tests use controlled synthetic data and do not establish real-world extraction accuracy.",
+    "The available sample PDF is synthetic.",
+    "Field evidence extraction remains provisional and requires evaluation against properly licensed, manually labelled real DDR documents.",
+    "OCR capability and production readiness have not been established.",
+    "The expanded 55-test regression suite passed, including 72 subtests.",
+    "Nine Priority 1 fields have been integrated and tested.",
+    "The Priority 1 tests cover unit safety, evidence traceability, missing values and conflict handling.",
+    "All validation remains synthetic and does not establish real-world DDR extraction accuracy.",
+    "The original runtime and original benchmark artifact remain unrecovered."
+  ],
+  "manifest_updated_utc": "2026-12-09T08:28:17.169933+00:00"
+}
