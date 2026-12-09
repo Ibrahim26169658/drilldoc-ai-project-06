@@ -73,6 +73,17 @@ Extracted evidence can retain the extracted value, source document, source page,
 
 Conflicting occurrences are retained for inspection. An ambiguous or unsupported numeric measurement is not treated as a confirmed engineering value.
 
+### Synthetic sample evidence audit
+
+- Total fields assessed: 24
+- Fields with extracted values: 15
+- Fields with missing evidence: 9
+- Evidence coverage across all fields: 62.5%
+- Integrity audit: Passed
+- Validation scope: One synthetic DDR document
+
+**Important:** The 62.5% figure represents field coverage, not extraction accuracy.
+
 ## 5. Measurement Normalization
 
 Priority 1 numeric fields support explicitly configured unit conversions.
@@ -108,10 +119,12 @@ DrillDoc_AI_Project_06/
 │   ├── test_priority1_evidence.py
 │   └── test_evidence_traceability_report.py
 ├── data/
-│   └── raw/sample_ddr.pdf
+│   └── raw/
+│       └── sample_ddr.pdf
 ├── reports/
 │   └── benchmarks/
 │       ├── extraction_module_test_report.json
+│       ├── evidence_traceability_report.json
 │       ├── priority_1_extraction_specification.json
 │       └── ddr_field_gap_register.json
 ├── requirements.txt
@@ -148,9 +161,17 @@ python -m pytest -v tests
 
 All 61 tests passed in the latest recorded regression run. The earlier 55-test baseline is preserved in the benchmark history.
 
-Benchmark records: `reports/benchmarks/extraction_module_test_report.json` and `reports/benchmarks/evidence_traceability_report.json`
 
 Priority 1 implementation record: `reports/benchmarks/priority_1_extraction_specification.json`
+## benchmark records
+The project maintains the following benchmark and validation records:
+
+- `extraction_module_test_report.json`
+- `evidence_traceability_report.json`
+- `priority_1_extraction_specification.json`
+- `ddr_field_gap_register.json`
+
+These records document regression testing, extraction specifications, field coverage, evidence traceability, and known extraction gaps.
 
 ## 10. Current Capabilities
 
