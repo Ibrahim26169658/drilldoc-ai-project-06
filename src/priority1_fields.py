@@ -131,7 +131,7 @@ def parse_priority1_field(field, supporting_text):
 
     numeric_pattern = (
         r"[+-]?(?:"
-        r"(?:0|[1-9]\d*)(?:\.\d+)?"
+        r"\d+(?:\.\d+)?"
         r"|"
         r"[1-9]\d{0,2}(?:,\d{3})+(?:\.\d+)?"
         r"|"
