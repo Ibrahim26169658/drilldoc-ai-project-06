@@ -1,6 +1,7 @@
 """Priority 1 DDR engineering-field parsing and unit normalization."""
 
 import re
+import math
 
 
 FIELD_CONFIG = {
@@ -128,17 +129,46 @@ def parse_priority1_field(field, supporting_text):
         result["canonical_value"] = raw_text
         return result
 
-    number_match = re.fullmatch(
-        r"([+-]?(?:\d+(?:,\d{3})*|\d*)(?:\.\d+)?)\s*(.*?)",
+    numeric_pattern = (
+        r"[+-]?(?:"
+        r"(?:0|[1-9]\d*)(?:\.\d+)?"
+        r"|"
+        r"[1-9]\d{0,2}(?:,\d{3})+(?:\.\d+)?"
+        r"|"
+        r"\.\d+"
+        r")"
+    )
+
+    token_match = re.match(
+        r"^(\S+)(?:\s+(.*))?$",
         raw_text,
     )
 
-    if not number_match or not number_match.group(1):
+    if not token_match:
         result["unit_conversion_status"] = "invalid_numeric_value"
         return result
 
-    numeric_value = float(number_match.group(1).replace(",", ""))
-    raw_unit = number_match.group(2).strip()
+    numeric_text = token_match.group(1)
+    raw_unit = (token_match.group(2) or "").strip()
+
+    # Reject a numeric value split by whitespace, e.g. "1 000 m".
+    if re.match(r"^\d", raw_unit):
+        result["unit_conversion_status"] = "invalid_numeric_value"
+        return result
+
+    if not re.fullmatch(numeric_pattern, numeric_text):
+        result["unit_conversion_status"] = "invalid_numeric_value"
+        return result
+
+    try:
+        numeric_value = float(numeric_text.replace(",", ""))
+    except (ValueError, OverflowError):
+        result["unit_conversion_status"] = "invalid_numeric_value"
+        return result
+
+    if not math.isfinite(numeric_value):
+        result["unit_conversion_status"] = "invalid_numeric_value"
+        return result
 
     result["raw_value"] = numeric_value
     result["raw_unit"] = raw_unit or None

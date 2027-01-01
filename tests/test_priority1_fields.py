@@ -150,5 +150,51 @@ class TestPriority1FieldParsing(unittest.TestCase):
             parse_priority1_field("unknown_field", "Unknown: 10")
 
 
+    def test_tvd_numeric_edge_cases(self):
+        cases = [
+            ("125 m", "not_required"),
+            ("125.50 m", "not_required"),
+            ("0 m", "not_required"),
+            ("-5 m", "not_required"),
+            ("+5 m", "not_required"),
+            (".5 m", "not_required"),
+            ("1,234 m", "not_required"),
+            ("1,234.56 m", "not_required"),
+            ("1,000,000 m", "not_required"),
+            ("12. m", "invalid_numeric_value"),
+            ("1,23 m", "invalid_numeric_value"),
+            ("12,34,567 m", "invalid_numeric_value"),
+            ("1.2.3 m", "invalid_numeric_value"),
+            ("1e3 m", "invalid_numeric_value"),
+            ("1 000 m", "invalid_numeric_value"),
+            ("1.000,50 m", "invalid_numeric_value"),
+            ("1,,000 m", "invalid_numeric_value"),
+            ("01,234 m", "invalid_numeric_value"),
+            ("NaN m", "invalid_numeric_value"),
+            ("inf m", "invalid_numeric_value"),
+            ("Infinity m", "invalid_numeric_value"),
+            ("125", "unit_missing"),
+            ("125 xyz", "unsupported_unit"),
+            ("5 m extra", "unsupported_unit"),
+            ("−5 m", "invalid_numeric_value"),
+        ]
+
+        for value, expected_status in cases:
+            with self.subTest(value=value):
+                result = parse_priority1_field(
+                    "true_vertical_depth_m",
+                    f"True Vertical Depth: {value}"
+                )
+                self.assertEqual(
+                    result["unit_conversion_status"],
+                    expected_status
+                )
+
+                if expected_status == "not_required":
+                    self.assertIsNotNone(result["canonical_value"])
+                else:
+                    self.assertIsNone(result["canonical_value"])
+
+
 if __name__ == "__main__":
     unittest.main()

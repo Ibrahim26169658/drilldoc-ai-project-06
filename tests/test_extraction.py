@@ -224,7 +224,7 @@ class TestMultiPageEvidence(unittest.TestCase):
         depth = result["measured_depth_m"]
 
         self.assertEqual(depth["verification_status"], "needs_review")
-        self.assertEqual(depth["value"], 2500.0)
+        self.assertIsNone(depth["value"])
         self.assertEqual(len(depth["additional_occurrences"]), 1)
         self.assertEqual(
             depth["additional_occurrences"][0]["value"], 2520.0
@@ -318,7 +318,7 @@ class TestMultiPageEvidence(unittest.TestCase):
         result = build_all_field_evidence(pages)
         depth = result["measured_depth_m"]
 
-        self.assertEqual(depth["value"], 2500.0)
+        self.assertIsNone(depth["value"])
         self.assertEqual(depth["verification_status"], "needs_review")
         self.assertAlmostEqual(
             depth["additional_occurrences"][0]["value"], 2600.0
@@ -434,3 +434,252 @@ class TestRestoredRegressionCoverage(unittest.TestCase):
         item = result["mud_weight_sg"]
         self.assertEqual(item["verification_status"], "unverified")
         self.assertGreaterEqual(len(item["additional_occurrences"]), 1)
+
+
+class TestMalformedLegacyNumericValues(unittest.TestCase):
+
+    def test_malformed_depth_grouping_is_retained_for_review(self):
+        pages = [{
+            "source_document": "test.pdf",
+            "source_page": 1,
+            "text": "Measured Depth: 1,23 m"
+        }]
+        result = extract_depths_with_evidence(pages)
+
+        self.assertEqual(len(result), 1)
+        self.assertIsNone(result[0]["value_m"])
+        self.assertEqual(
+            result[0]["field_label"], "measured_depth"
+        )
+        self.assertEqual(
+            result[0]["supporting_text"], "Measured Depth: 1,23 m"
+        )
+        self.assertEqual(result[0]["source_document"], "test.pdf")
+        self.assertEqual(result[0]["source_page"], 1)
+        self.assertEqual(
+            result[0]["numeric_parse_status"],
+            "invalid_numeric_value"
+        )
+        self.assertEqual(
+            result[0]["verification_status"], "needs_review"
+        )
+        self.assertEqual(
+            result[0]["review_reasons"],
+            ["invalid_numeric_value"]
+        )
+
+    def test_malformed_safe_depth_grouping_is_retained_for_review(self):
+        result = extract_measured_depth_safely(
+            "Measured Depth: 1,23 m"
+        )
+
+        self.assertEqual(result["occurrence_count"], 1)
+        self.assertEqual(result["unique_value_count"], 0)
+        self.assertEqual(result["verification_status"], "needs_review")
+        self.assertIsNone(result["selected_value_m"])
+
+        occurrence = result["occurrences"][0]
+        self.assertIsNone(occurrence["value_m"])
+        self.assertEqual(
+            occurrence["supporting_text"], "Measured Depth: 1,23 m"
+        )
+        self.assertEqual(occurrence["character_position"], 0)
+        self.assertEqual(
+            occurrence["numeric_parse_status"],
+            "invalid_numeric_value"
+        )
+        self.assertEqual(
+            occurrence["review_reasons"],
+            ["invalid_numeric_value"]
+        )
+
+    def test_malformed_md_grouping_is_not_accepted(self):
+        result = extract_all_ddr_fields("MD: 1,23 m")
+        self.assertIsNone(result["measured_depth_m"])
+
+    def test_malformed_rop_grouping_is_not_accepted(self):
+        result = extract_all_ddr_fields("ROP: 1,23 m/hr")
+        self.assertIsNone(result["rate_of_penetration_m_hr"])
+
+    def test_signed_negative_depth_is_retained_for_review(self):
+        result = extract_measured_depth_safely(
+            "Measured Depth: -5 m"
+        )
+
+        self.assertEqual(result["occurrence_count"], 1)
+        self.assertEqual(result["occurrences"][0]["value_m"], -5.0)
+        self.assertEqual(
+            result["occurrences"][0]["numeric_parse_status"],
+            "valid"
+        )
+        self.assertEqual(
+            result["occurrences"][0]["engineering_plausibility_status"],
+            "needs_review"
+        )
+        self.assertEqual(
+            result["occurrences"][0]["review_reasons"],
+            ["negative_measured_depth"]
+        )
+        self.assertEqual(result["verification_status"], "needs_review")
+        self.assertIsNone(result["selected_value_m"])
+
+    def test_signed_positive_depth_is_accepted(self):
+        result = extract_measured_depth_safely(
+            "Measured Depth: +5 m"
+        )
+        self.assertEqual(result["occurrence_count"], 1)
+        self.assertEqual(result["selected_value_m"], 5.0)
+
+    def test_leading_decimal_depth_is_accepted(self):
+        result = extract_measured_depth_safely(
+            "Measured Depth: .5 m"
+        )
+        self.assertEqual(result["occurrence_count"], 1)
+        self.assertEqual(result["selected_value_m"], 0.5)
+
+
+class TestNegativeMeasuredDepthPipeline(unittest.TestCase):
+
+    def test_depth_occurrence_is_preserved_but_flagged(self):
+        pages = [{
+            "source_document": "negative_depth.pdf",
+            "source_page": 9,
+            "text": "Measured Depth: -125.5 m"
+        }]
+
+        result = extract_depths_with_evidence(pages)
+
+        self.assertEqual(len(result), 1)
+        self.assertEqual(result[0]["value_m"], -125.5)
+        self.assertEqual(result[0]["numeric_parse_status"], "valid")
+        self.assertEqual(result[0]["verification_status"], "needs_review")
+        self.assertEqual(
+            result[0]["engineering_plausibility_status"],
+            "needs_review"
+        )
+        self.assertEqual(result[0]["source_page"], 9)
+
+    def test_negative_depth_is_withheld_in_all_field_evidence(self):
+        pages = [{
+            "source_document": "negative_depth.pdf",
+            "source_page": 9,
+            "text": "Measured Depth: -125.5 m"
+        }]
+
+        result = build_all_field_evidence(pages)
+        depth = result["measured_depth_m"]
+
+        self.assertIsNone(depth["value"])
+        self.assertEqual(depth["verification_status"], "needs_review")
+        self.assertIn("negative_measured_depth", depth["review_reasons"])
+        self.assertEqual(
+            depth["supporting_text"],
+            "Measured Depth: -125.5 m"
+        )
+        self.assertEqual(depth["source_page"], 9)
+        self.assertEqual(depth["raw_value"], -125.5)
+        self.assertEqual(depth["numeric_parse_status"], "valid")
+        self.assertEqual(
+            depth["engineering_plausibility_status"],
+            "needs_review"
+        )
+
+
+class TestCheckpoint4213DRegression(unittest.TestCase):
+    """Regression tests for numeric extraction and evidence retention."""
+
+    def _rop_evidence(self, lines):
+        return build_all_field_evidence([{
+            "source_document": "regression_case.pdf",
+            "source_page": 7,
+            "text": "\n".join(lines),
+        }])["rate_of_penetration_m_hr"]
+
+    def test_negative_rop_is_captured(self):
+        result = extract_all_ddr_fields(
+            "Rate of Penetration: -2.5 m/hr"
+        )
+        self.assertEqual(result["rate_of_penetration_m_hr"], -2.5)
+
+    def test_negative_measured_depth_is_captured(self):
+        result = extract_all_ddr_fields("Measured Depth: -125.5 m")
+        self.assertEqual(result["measured_depth_m"], -125.5)
+
+    def test_malformed_rop_retains_source_evidence_for_review(self):
+        evidence = self._rop_evidence([
+            "Rate of Penetration: 1,23 m/hr"
+        ])
+        self.assertIsNone(evidence["value"])
+        self.assertEqual(evidence["source_document"], "regression_case.pdf")
+        self.assertEqual(evidence["source_page"], 7)
+        self.assertEqual(
+            evidence["supporting_text"],
+            "Rate of Penetration: 1,23 m/hr",
+        )
+        self.assertEqual(evidence["verification_status"], "needs_review")
+
+    def test_valid_and_malformed_rop_occurrences_require_review(self):
+        evidence = self._rop_evidence([
+            "Rate of Penetration: 12.5 m/hr",
+            "Rate of Penetration: 1,23 m/hr",
+        ])
+        self.assertIsNone(evidence["value"])
+        self.assertEqual(evidence["verification_status"], "needs_review")
+
+        retained_text = [evidence.get("supporting_text")]
+        retained_text.extend(
+            item.get("supporting_text", "")
+            for item in evidence.get("additional_occurrences", [])
+        )
+        self.assertIn("Rate of Penetration: 12.5 m/hr", retained_text)
+        self.assertIn("Rate of Penetration: 1,23 m/hr", retained_text)
+
+class TestLegacyNumericConflictWithholding(unittest.TestCase):
+    """Conflicting legacy numeric values must be withheld for review."""
+
+    def test_conflicts_withhold_values_across_all_eight_fields(self):
+        cases = [
+            ("measured_depth_m",
+             "Measured Depth: 100 m", "Measured Depth: 120 m"),
+            ("daily_footage_m",
+             "Daily Footage: 20 m", "Daily Footage: 25 m"),
+            ("rate_of_penetration_m_hr",
+             "Rate of Penetration: 10 m/hr",
+             "Rate of Penetration: 12 m/hr"),
+            ("mud_weight_sg",
+             "Mud Weight: 1.20 SG", "Mud Weight: 1.25 SG"),
+            ("weight_on_bit_tonnes",
+             "Weight on Bit: 10 tonnes", "Weight on Bit: 12 tonnes"),
+            ("rotary_speed_rpm",
+             "Rotary Speed: 100 RPM", "Rotary Speed: 120 RPM"),
+            ("pump_pressure_bar",
+             "Pump Pressure: 200 bar", "Pump Pressure: 250 bar"),
+            ("npt_hours",
+             "NPT Hours: 2.0", "NPT Hours: 3.0"),
+        ]
+
+        for field, first_line, second_line in cases:
+            with self.subTest(field=field):
+                result = build_all_field_evidence([{
+                    "source_document": "numeric_conflict_test.pdf",
+                    "source_page": 1,
+                    "text": first_line + "\n" + second_line,
+                }])
+
+                evidence = result[field]
+
+                self.assertIsNone(evidence["value"])
+                self.assertEqual(
+                    evidence["verification_status"], "needs_review"
+                )
+                self.assertEqual(len(evidence["additional_occurrences"]), 1)
+                self.assertIsNotNone(
+                    evidence["additional_occurrences"][0]["value"]
+                )
+                self.assertEqual(
+                    evidence["supporting_text"], first_line
+                )
+                self.assertEqual(
+                    evidence["additional_occurrences"][0]["supporting_text"],
+                    second_line,
+                )

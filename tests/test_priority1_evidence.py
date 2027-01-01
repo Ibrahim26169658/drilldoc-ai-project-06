@@ -55,7 +55,7 @@ class TestPriority1EvidenceIntegration(unittest.TestCase):
 
         evidence = result["torque_knm"]
 
-        self.assertAlmostEqual(evidence["value"], 25.0)
+        self.assertIsNone(evidence["value"])
         self.assertEqual(evidence["verification_status"], "needs_review")
         self.assertEqual(len(evidence["additional_occurrences"]), 1)
         self.assertAlmostEqual(
